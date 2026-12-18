@@ -11,8 +11,8 @@
         <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="./icons/icon-192.png" />
         <link rel="stylesheet" href="./app.css" />
-        <!-- Stage 2: the Pi SDK script tag goes here, next to config.pi.enabled in js/config.js.
-             Nothing else in the app talks to Pi; js/pi.js is the single seam. -->
+        <!-- The Pi SDK is loaded by js/pi.js, and only inside Pi Browser, so a normal
+             browser never downloads it. js/pi.js is the single seam to Pi. -->
     </head>
     <body>
         <div id="app"></div>

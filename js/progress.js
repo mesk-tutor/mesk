@@ -100,4 +100,38 @@ export function progressSummary(log, levels, now) {
     };
 }
 
+// ---- the weekly report a parent reads -------------------------------------
+// Last seven days, ending today. Same log, no network, and no AI: the numbers say more
+// than a written summary would, and they cost nothing.
+export function weeklyReport(log, levels, now) {
+    const end = new Date(Number(now) || Date.now());
+    const start = shiftDays(end, -6);
+    start.setHours(0, 0, 0, 0);
+    const from = start.getTime();
+
+    const week = rounds(log).filter((round) => Number(round.at) >= from && Number(round.at) <= end.getTime() + DAY_MS);
+    const days = new Set(week.map((round) => dayKey(round.at)));
+    const subjects = subjectStats(week, levels).map((entry) => ({
+        subject: entry.subject,
+        correct: entry.correct,
+        total: entry.total,
+        accuracy: entry.accuracy,
+        level: entry.level,
+    }));
+    const answers = subjects.reduce((sum, entry) => sum + entry.total, 0);
+    const correct = subjects.reduce((sum, entry) => sum + entry.correct, 0);
+
+    return {
+        daysStudied: days.size,
+        rounds: week.length,
+        answers,
+        correct,
+        accuracy: answers ? correct / answers : 0,
+        streak: streakDays(log, end.getTime()),
+        subjects,
+        // The subject to work on: the weakest with enough answers this week.
+        focus: subjects.filter((entry) => entry.total >= 4).sort((a, b) => a.accuracy - b.accuracy)[0] || null,
+    };
+}
+
 export { DAY_MS };

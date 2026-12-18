@@ -11,7 +11,7 @@ export default {
   "app": {
     "name": "mesk",
     "tagline": "A patient AI tutor that meets you at your level.",
-        "closing": "Stage 3 build: the languages, onboarding, ask the tutor, exercises, review and progress. Explanation requests go only to this app's own server.",
+            "closing": "The app covers the languages, onboarding, the tutor, exercises, review, progress, the parent report, and privacy and terms. Explanation requests go only to this app's own server.",
   },
   "nav": {
     "start": "Start",
@@ -248,7 +248,10 @@ export default {
     "serverNote": "The app sends the request to {path} on this same domain, and the key lives on the server in an environment variable, not in the files.",
     "serverOn": "The server is reachable and set up.",
     "serverOff": "The server is unreachable or has no key, so the app is running in demo mode now.",
-    "envNote": "The key lives on the server, not in the app. The steps are in the README."
+    "envNote": "The key lives on the server, not in the app. The steps are in the README.",
+    "pi": "Pi account",
+    "privacy": "Privacy",
+    "terms": "Terms of use"
   },
   "placeholder": {
     "title": "{screen}",
@@ -465,5 +468,75 @@ export default {
     "focusBody": "{subject}: {correct} right of {total}. One round is enough to move it.",
     "focusCta": "Practise {subject}",
     "noWeak": "No subject looks weak yet. Keep going and we will see."
+  },
+  "parent": {
+    "title": "Parent report",
+    "intro": "A short weekly report from what the student did on this device. No AI and no account.",
+    "week": "The last 7 days",
+    "daysStudied": "Days studied",
+    "daysValue": "{n} of 7",
+    "rounds": "Exercise rounds",
+    "answers": "Questions answered",
+    "accuracy": "Correct answers",
+    "percent": "{n}%",
+    "streak": "Days in a row",
+    "streakValue": "{n} days",
+    "subjectsTitle": "Subjects this week",
+    "subjectLine": "{subject}: {correct} right of {total}",
+    "encourageTitle": "What helps this week",
+    "encourageLow": "{subject} is the subject to sit with: {correct} right of {total}. Ten minutes a day is enough to move it.",
+    "encourageGood": "A steady week. Keep the routine and add one harder round in {subject}.",
+    "encourageNone": "No exercises this week. One short round is enough to restart the habit.",
+    "noteTitle": "How this is counted",
+    "noteBody": "Only what the student did inside this app on this device, over the last seven days. Nothing is sent anywhere for this report.",
+    "empty": "No exercises in the last seven days. The report fills in as soon as a round is finished.",
+    "cta": "Open exercises"
+  },
+  "legal": {
+    "privacyTitle": "Privacy",
+    "termsTitle": "Terms of use",
+    "updated": "Last updated: December 2026",
+    "backToApp": "Back to the app",
+    "privacy": {
+      "intro": "This page explains, simply, what stays on your phone and what leaves it.",
+      "deviceTitle": "What stays on your device",
+      "deviceBody": "Your choices (language, grade, subjects), your exercise results and the random device id are kept in this phone's browser. If you clear the site's data, all of it goes. None of it is sent to our servers.",
+      "aiTitle": "What goes to the AI provider",
+      "aiBody": "When you ask a question, the text of your question, the last few answers, and the photo or pages you add go to the AI provider (Google) to produce the explanation. Your name, your phone number and your Pi account are never sent.",
+      "freeTitle": "The free tier",
+      "freeBody": "The app uses the provider's free tier. On that tier Google says the content sent may be used to improve its products. If you would rather it were not, do not ask about personal information.",
+      "parentTitle": "What a parent can see",
+      "parentBody": "The parent report is worked out on the phone from the exercise results. No data is sent to produce it, and there is no parent account.",
+      "piTitle": "Signing in with Pi",
+      "piBody": "If you sign in with Pi, the app receives your Pi username and shows it. It does not read your wallet and makes no payment.",
+      "contactTitle": "Contact",
+      "contactBody": "For any question about this data, write to us at:"
+    },
+    "terms": {
+      "intro": "By using the app you accept these short terms.",
+      "useTitle": "Use",
+      "useBody": "The app is a study aid. It is not an official exam and does not replace your teacher. Use it to understand, not to copy homework.",
+      "aiTitle": "AI answers",
+      "aiBody": "Explanations are produced by an AI model and can contain mistakes. Always check with your book or your teacher when a point matters.",
+      "accountTitle": "Your account",
+      "accountBody": "You are responsible for the device you use the app on. Pi sign-in is optional: without it every screen works.",
+      "changesTitle": "Changes",
+      "changesBody": "These pages may be updated. The date at the top shows the latest version.",
+      "contactTitle": "Contact",
+      "contactBody": "For any question, write to us at:"
+    }
+  },
+  "pi": {
+    "title": "Pi account",
+    "intro": "Sign in with your Pi account so the app knows who you are.",
+    "signIn": "Sign in with Pi",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {username}",
+    "notAvailable": "Pi sign-in only works inside Pi Browser.",
+    "unavailableNote": "You can use the app without signing in. Nothing is locked.",
+    "working": "Waiting for Pi…",
+    "failed": "Pi sign-in did not finish. You can try again or keep using the app.",
+    "declined": "You cancelled the sign-in. Nothing changed.",
+    "sandboxNote": "Testnet build: sign-in runs through Pi's sandbox."
   }
 };

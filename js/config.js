@@ -4,7 +4,7 @@
 // run on a .pi domain, on localhost or on any static host without edits. The AI
 // provider's address and key live on the server, never in this folder.
 export const config = {
-    version: '0.6.0',
+    version: '0.7.1',
 
     ai: {
         // 'auto' - use the server when it is there, fall back to demo when it is not.
@@ -42,8 +42,22 @@ export const config = {
         logLimit: 30,
     },
 
+    contact: {
+        // The address the privacy and terms pages give a student or a parent. It is not
+        // translated and not repeated in the language packs: the legal screen renders it
+        // as a mailto link, so there is one address to change, here.
+        email: 'almohamdy88@gmail.com',
+    },
+
     pi: {
-        // Stage 3 turns this on. See js/pi.js - the only file that may touch the Pi SDK.
-        enabled: false,
+        // js/pi.js is the only file that may touch the Pi SDK, and it loads it only
+        // inside Pi Browser. Sign-in is optional: without it every screen still works.
+        enabled: true,
+        sdkUrl: 'https://sdk.minepi.com/pi-sdk.js',
+        version: '2.0',
+        // The app is registered on Testnet, so the SDK runs in Pi's sandbox. Set this to
+        // false only when the Mainnet app is approved.
+        sandbox: true,
+        storageKey: 'mesk.pi.v1',
     },
 };

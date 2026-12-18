@@ -4,8 +4,10 @@
 import arEG from '../i18n/ar-EG.js';
 import arMSA from '../i18n/ar.js';
 import en from '../i18n/en.js';
+import fr from '../i18n/fr.js';
+import es from '../i18n/es.js';
 
-export const LOCALES = [arEG, arMSA, en];
+export const LOCALES = [arEG, arMSA, en, fr, es];
 
 // Arabic is the primary language, so Egyptian colloquial Arabic is the default.
 export const DEFAULT_UI_LANG = 'ar-EG';

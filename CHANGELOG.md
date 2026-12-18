@@ -4,6 +4,45 @@ All notable changes to mesk (مسك). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-18
+
+### Added
+- **A contact address on the legal pages**: the privacy and terms pages now end with the
+  app's contact address as a `mailto:` link, in every language. The address lives once in
+  `js/config.js` (`contact.email`) and the screen renders it, so it is not translated and
+  there is one place to change it. It is marked left-to-right inside the Arabic pages.
+
+### Changed
+- The contact line in all five packs no longer says "the address on the app's listing": it
+  now leads into the address the page shows.
+
+## [0.7.0] - 2026-12-18
+
+### Added
+- **تقرير ولي الأمر (parent report)**: the last seven days in plain numbers a parent can
+  read: days studied, rounds, questions answered, correct answers, the subject to work
+  on, and a short line on what helps. Built on the phone from the exercise log; no
+  request and no AI, because the numbers say more than a written summary would.
+- **French and Spanish** language packs, complete and with the same keys as the others,
+  added the way the README documents: one file each plus one import line.
+- **Pi Sign-In** in `js/pi.js`: `Pi.init` and `Pi.authenticate(['username'])`, the SDK
+  loaded from Pi's host only inside Pi Browser, and a signed-in state showing the Pi
+  username with a sign-out. Declining, a missing SDK or a failure all leave the app
+  fully usable. No payments, and no token kept.
+- **Privacy and terms pages** as real routes (`#/privacy`, `#/terms`), in every
+  language: what stays on the device, what goes to the AI provider, the free tier's data
+  use, what a parent can see, and the Pi sign-in. Linked from settings.
+- `test/packs.test.mjs`: all five packs carry the same keys and the same placeholders,
+  and the legal pages say what they must say. `test/pi.test.mjs`: the Pi seam with a fake
+  SDK, including decline, failure and no-SDK.
+
+### Changed
+- The Content-Security-Policy now allows `https://sdk.minepi.com` for scripts and
+  `https://api.minepi.com` for connections, on all three deployments. Those are the only
+  outside hosts the app ever contacts.
+- The navigation hides the two legal routes, which are reached from settings and from the
+  portal's URLs.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

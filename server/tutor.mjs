@@ -13,9 +13,11 @@
 export function securityHeaders(extra) {
     return Object.assign({
         // Everything the app needs is same-origin; the only outbound call is the AI proxy.
-        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-            "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; " +
-            "base-uri 'none'; form-action 'none'",
+        // The Pi SDK and its API are the only outside hosts the app ever contacts, and
+        // the SDK is fetched only inside Pi Browser (see js/pi.js).
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' https://sdk.minepi.com; " +
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; " +
+            "connect-src 'self' https://api.minepi.com; object-src 'none'; base-uri 'none'; form-action 'none'",
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'SAMEORIGIN',
         'Referrer-Policy': 'no-referrer',

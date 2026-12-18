@@ -160,6 +160,17 @@ body {
 .ml-p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.8; color: var(--ink-2); }
 .ml-hint { margin: 6px 0; font-size: 12.8px; line-height: 1.7; color: var(--ink-2); }
 .ml-closing { margin: 14px 0 0; padding: 12px 14px; background: var(--sand); border-radius: var(--radius-sm); font-size: 14.5px; line-height: 1.8; color: var(--ink); }
+.ml-mailto {
+    display: inline-block;
+    /* An address is Latin text even on the Arabic page, so it keeps its own direction. */
+    direction: ltr;
+    unicode-bidi: isolate;
+    word-break: break-word;
+    font-size: 15.5px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
 .ml-block { padding-bottom: 8px; }
 
 /* Step dots */

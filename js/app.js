@@ -10,6 +10,8 @@ import { mountExercises } from './screens/exercises.js';
 import { mountPlaceholder } from './screens/placeholder.js';
 import { mountReview } from './screens/review.js';
 import { mountProgress } from './screens/progress.js';
+import { mountParent } from './screens/parent.js';
+import { mountLegal } from './screens/legal.js';
 
 // Every screen the app has, in navigation order. A screen with no mount is a
 // placeholder from a later stage; it still shows in the navigation.
@@ -20,7 +22,10 @@ const SCREENS = [
     { path: '/review', key: 'nav.review', mount: mountReview },
     { path: '/progress', key: 'nav.progress', mount: mountProgress },
     { path: '/plan', key: 'nav.plan', soon: true },
-    { path: '/parent', key: 'nav.parent', soon: true },
+    { path: '/parent', key: 'nav.parent', mount: mountParent },
+    // The Pi portal asks for these two URLs, so they are real routes.
+    { path: '/privacy', key: 'legal.privacyTitle', mount: mountLegal('privacy'), hidden: true },
+    { path: '/terms', key: 'legal.termsTitle', mount: mountLegal('terms'), hidden: true },
     { path: '/settings', key: 'nav.settings', mount: mountSettings },
 ];
 
@@ -71,7 +76,7 @@ function render() {
         el(
             'nav',
             { class: 'ml-nav', 'aria-label': t(pack, 'nav.start') },
-            SCREENS.map((item) =>
+            SCREENS.filter((item) => !item.hidden).map((item) =>
                 el('a', {
                     class: `ml-nav-item${item.path === screen.path ? ' is-current' : ''}`,
                     href: '#' + item.path,

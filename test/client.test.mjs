@@ -12,7 +12,7 @@ import path from 'node:path';
 import { demoReply, demoQuestion, demoExercises, parseQuestions, shouldFallBack, systemPrompt, exercisesPrompt, splitIntoSteps } from '../js/tutor.js';
 import { config } from '../js/config.js';
 import { parseReview, demoReview, reviewPrompt } from '../js/review.js';
-import { progressSummary, streakDays, subjectStats, points } from '../js/progress.js';
+import { progressSummary, streakDays, subjectStats, points, weeklyReport } from '../js/progress.js';
 import arEG from '../i18n/ar-EG.js';
 import ar from '../i18n/ar.js';
 import en from '../i18n/en.js';
@@ -135,6 +135,15 @@ test('no key, secret or provider address reaches the client', () => {
         assert.doesNotMatch(text, keyShapes, `${name} looks like it holds a key`);
         assert.doesNotMatch(text, envNames, `${name} reads a server environment variable`);
     }
+});
+
+test('the legal pages show the contact address as a mail link, built from config', () => {
+    // The screen reads the address from config and makes the link; no screen or pack
+    // repeats the address itself.
+    const legal = readFileSync(path.join(ROOT, 'js/screens/legal.js'), 'utf8');
+    assert.ok(legal.includes('config.contact.email'), 'the legal screen does not read the address from config');
+    assert.ok(legal.includes('mailto:'), 'the legal screen does not build a mail link');
+    assert.match(config.contact.email, /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i);
 });
 
 test('the app asks the server for its default model', async () => {
@@ -332,4 +341,36 @@ test('the summary points at the weakest subject that has enough answers', () => 
     assert.equal(summary.strengths[0].subject, 'math');
     assert.equal(summary.focus.subject, 'science', 'english has too few answers to be judged');
     assert.equal(summary.accuracy, 7 / 12);
+});
+
+// ---- the parent report --------------------------------------------------------
+
+test('the weekly report counts the last seven days and nothing older', () => {
+    const log = [
+        round(0, 4, 5, 'math'),
+        round(1, 2, 5, 'science'),
+        round(2, 5, 5, 'math'),
+        round(6, 3, 5, 'science'),
+        round(9, 5, 5, 'math'),
+    ];
+    const report = weeklyReport(log, { math: 3 }, NOW);
+    assert.equal(report.rounds, 4, 'the ninth-day round is not in this week');
+    assert.equal(report.answers, 20);
+    assert.equal(report.correct, 14);
+    assert.equal(report.daysStudied, 4);
+    assert.equal(report.subjects.length, 2);
+    assert.equal(report.streak, 3, 'the streak still counts the whole log, and stops at the gap');
+});
+
+test('the weekly report points a parent at the subject that needs work', () => {
+    const report = weeklyReport([round(0, 1, 5, 'science'), round(0, 5, 5, 'math'), round(0, 2, 2, 'english')], {}, NOW);
+    assert.equal(report.focus.subject, 'science', 'english has too few answers to judge this week');
+    assert.equal(report.focus.total, 5);
+});
+
+test('an empty week says so instead of showing zeroes', () => {
+    const report = weeklyReport([round(20, 5, 5, 'math')], {}, NOW);
+    assert.equal(report.rounds, 0);
+    assert.equal(report.daysStudied, 0);
+    assert.equal(report.focus, null);
 });

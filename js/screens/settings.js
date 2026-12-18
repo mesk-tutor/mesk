@@ -2,6 +2,7 @@ import { el, clear, append } from '../dom.js';
 import { config } from '../config.js';
 import { LOCALES } from '../i18n.js';
 import { checkServer, serverStatus } from '../tutor.js';
+import { initPi, isPiBrowser, piSession, piSignIn, piSignOut } from '../pi.js';
 import { resetAsk } from './ask.js';
 import { resetOnboarding } from './onboarding.js';
 import { resetExercises } from './exercises.js';
@@ -100,6 +101,64 @@ export function mountSettings(root, ctx) {
                         checkServer(true).then(() => paint());
                     },
                 }),
+            ),
+        );
+
+        // ---- Pi account: optional, and the app works without it
+        blocks.push(el('h2', { class: 'ml-h2', text: t('settings.pi') }));
+        const pi = piSession();
+        blocks.push(el('p', { class: 'ml-hint', text: t('pi.intro') }));
+        if (pi.state === 'active' && pi.user) {
+            blocks.push(el('p', { class: 'ml-p', text: t('pi.signedInAs', { username: pi.user.username }) }));
+            blocks.push(
+                el(
+                    'div',
+                    { class: 'ml-actions' },
+                    el('button', {
+                        type: 'button',
+                        class: 'ml-btn',
+                        text: t('pi.signOut'),
+                        onClick: () => {
+                            piSignOut();
+                            paint();
+                        },
+                    }),
+                ),
+            );
+        } else if (pi.state === 'working') {
+            blocks.push(el('p', { class: 'ml-hint', text: t('pi.working') }));
+        } else {
+            if (!isPiBrowser() || pi.state === 'unavailable') {
+                blocks.push(el('p', { class: 'ml-hint', text: t('pi.notAvailable') }));
+            }
+            if (pi.state === 'failed') blocks.push(el('p', { class: 'ml-hint', text: t('pi.failed') }));
+            if (pi.state === 'declined') blocks.push(el('p', { class: 'ml-hint', text: t('pi.declined') }));
+            blocks.push(
+                el(
+                    'div',
+                    { class: 'ml-actions' },
+                    el('button', {
+                        type: 'button',
+                        class: 'ml-btn is-primary',
+                        text: t('pi.signIn'),
+                        onClick: () => {
+                            initPi().then(() => piSignIn()).then(() => paint());
+                        },
+                    }),
+                ),
+            );
+            blocks.push(el('p', { class: 'ml-hint', text: t('pi.unavailableNote') }));
+        }
+        blocks.push(el('p', { class: 'ml-hint', text: t('pi.sandboxNote') }));
+
+        // ---- the two pages the Pi portal asks for
+        blocks.push(el('h2', { class: 'ml-h2', text: t('legal.privacyTitle') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-actions' },
+                el('button', { type: 'button', class: 'ml-btn', text: t('settings.privacy'), onClick: () => ctx.go('/privacy') }),
+                el('button', { type: 'button', class: 'ml-btn', text: t('settings.terms'), onClick: () => ctx.go('/terms') }),
             ),
         );
 
