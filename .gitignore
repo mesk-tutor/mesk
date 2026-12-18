@@ -1,0 +1,10 @@
+# never commit the key
+server/.env
+.env
+
+# dependencies, if anyone ever adds them
+node_modules/
+
+# editor and system noise
+.DS_Store
+*.log

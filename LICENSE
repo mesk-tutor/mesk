@@ -1,0 +1,39 @@
+Copyright (c) 2026 Ahmed Mohamady. All rights reserved.
+
+مسك (Mesk) is proprietary software.
+
+1. Ownership
+   The source code, the design, the language packs and the documentation in this
+   repository are the property of the copyright holder named above.
+
+2. What you may do without written permission
+   You may read the code, run it for your own evaluation, and keep a copy for that
+   purpose. You may not publish, redistribute, sublicense, rent, sell or offer it as
+   a hosted service, in whole or in part, and you may not ship it inside another
+   product.
+
+3. Selling or transferring the app
+   A transfer of this codebase to a buyer is valid only through a written agreement
+   signed by the copyright holder. That agreement states what the buyer receives.
+
+4. No warranty
+   The software is provided "as is", without warranty of any kind, express or
+   implied, including but not limited to the warranties of merchantability, fitness
+   for a particular purpose and non-infringement. In no event shall the copyright
+   holder be liable for any claim, damages or other liability arising from the
+   software or its use.
+
+5. Third-party components
+   The app bundles the Arabic and Latin subsets of the IBM Plex Sans Arabic font,
+   which is licensed under the SIL Open Font License 1.1 and keeps that license.
+   The full text is at https://openfontlicense.org. That license covers the font
+   files in `fonts/` only, and it does not extend to the rest of this software.
+
+   The app also bundles pdf.js 4.10.38 in `vendor/` (pdf.min.mjs and
+   pdf.worker.min.mjs) to read PDF files in the browser. pdf.js is Copyright Mozilla
+   Foundation and contributors, licensed under the Apache License, Version 2.0
+   (https://www.apache.org/licenses/LICENSE-2.0). Its license notice is kept at the
+   top of both files. That license covers the files in `vendor/` only.
+
+6. This file is a plain-language notice, not legal advice. Have a lawyer review it
+   for the jurisdiction you sell in before you rely on it.

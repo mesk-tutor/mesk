@@ -1,0 +1,15 @@
+{
+    "name": "mesk",
+    "version": "0.5.0",
+    "private": true,
+    "description": "mesk: an AI private tutor for students, Arabic first, built to run in Pi Browser.",
+    "type": "module",
+    "engines": {
+        "node": ">=18.17"
+    },
+    "scripts": {
+        "start": "node server/server.mjs",
+        "test": "node --test"
+    },
+    "license": "SEE LICENSE IN LICENSE"
+}

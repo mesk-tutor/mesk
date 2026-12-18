@@ -1,0 +1,131 @@
+import { el, clear, append } from '../dom.js';
+import { config } from '../config.js';
+import { LOCALES } from '../i18n.js';
+import { checkServer, serverStatus } from '../tutor.js';
+import { resetAsk } from './ask.js';
+import { resetOnboarding } from './onboarding.js';
+import { resetExercises } from './exercises.js';
+
+function option(name, chosen, onPick, note) {
+    return el(
+        'button',
+        { type: 'button', class: `ml-option${chosen ? ' is-chosen' : ''}`, 'aria-pressed': chosen ? 'true' : 'false', onClick: onPick },
+        el('span', { class: 'ml-option-name', text: name }),
+        note ? el('span', { class: 'ml-option-note', text: note }) : null,
+        el('span', { class: 'ml-option-mark', 'aria-hidden': 'true', text: chosen ? '✓' : '' }),
+    );
+}
+
+export function mountSettings(root, ctx) {
+    const { state, t, rerender } = ctx;
+
+    function paint() {
+        clear(root);
+        const profile = state.profile;
+        const modes = [
+            { id: 'auto', label: t('settings.modeAuto') },
+            { id: 'demo', label: t('settings.modeDemo') },
+        ];
+        const status = serverStatus();
+        const ready = status.reachable && status.configured;
+
+        const blocks = [];
+        blocks.push(el('p', { class: 'ml-p', text: t('settings.intro') }));
+
+        blocks.push(el('h2', { class: 'ml-h2', text: t('settings.uiLang') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-options ml-options-compact' },
+                LOCALES.map((item) =>
+                    option(item._meta.native, profile.uiLang === item._meta.code, () => {
+                        state.patch({ uiLang: item._meta.code });
+                        resetAsk();
+                        resetExercises();
+                        rerender();
+                    }),
+                ),
+            ),
+        );
+
+        blocks.push(el('h2', { class: 'ml-h2', text: t('settings.explainLang') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-options ml-options-compact' },
+                LOCALES.map((item) =>
+                    option(item._meta.native, profile.explainLang === item._meta.code, () => {
+                        state.patch({ explainLang: item._meta.code });
+                        resetAsk();
+                        resetExercises();
+                        rerender();
+                    }),
+                ),
+            ),
+        );
+
+        blocks.push(el('h2', { class: 'ml-h2', text: t('settings.ai') }));
+        blocks.push(el('p', { class: 'ml-hint', text: t('settings.modeLabel') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-options ml-options-compact' },
+                modes.map((mode) =>
+                    option(mode.label, profile.aiMode === mode.id, () => {
+                        state.patch({ aiMode: mode.id });
+                        paint();
+                    }),
+                ),
+            ),
+        );
+
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-callout' },
+                el('p', { class: 'ml-callout-title', text: ready ? t('settings.serverOn') : t('settings.serverOff') }),
+                el('p', { class: 'ml-callout-body', text: t('settings.serverNote', { path: config.ai.proxyPath }) }),
+                el('p', { class: 'ml-callout-body', text: t('settings.envNote') }),
+            ),
+        );
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-actions' },
+                el('button', {
+                    type: 'button',
+                    class: 'ml-btn',
+                    text: t('settings.modeLabel'),
+                    onClick: () => {
+                        checkServer(true).then(() => paint());
+                    },
+                }),
+            ),
+        );
+
+        blocks.push(el('p', { class: 'ml-hint', text: t('settings.piNote') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-actions' },
+                el('button', {
+                    type: 'button',
+                    class: 'ml-btn',
+                    text: t('settings.resetOnboarding'),
+                    onClick: () => {
+                        resetOnboarding();
+                        resetAsk();
+                        resetExercises();
+                        state.patch({ onboarded: false });
+                        ctx.go('/');
+                        rerender();
+                    },
+                }),
+            ),
+        );
+
+        append(root, blocks);
+    }
+
+    paint();
+}
