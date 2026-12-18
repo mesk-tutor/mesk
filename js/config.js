@@ -72,9 +72,9 @@ export const config = {
         enabled: true,
         sdkUrl: 'https://sdk.minepi.com/pi-sdk.js',
         version: '2.0',
-        // The app is registered on Testnet, so the SDK runs in Pi's sandbox. Set this to
-        // false only when the Mainnet app is approved.
-        sandbox: true,
+        // This project is the Production (Mainnet) app, so the SDK runs against Mainnet.
+        // Set this to true only for a Testnet build.
+        sandbox: false,
         storageKey: 'mesk.pi.v1',
     },
 };

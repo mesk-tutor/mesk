@@ -8,6 +8,7 @@
 import { el, clear, append } from '../dom.js';
 import { checkPayments, paymentsInfo, payWithPi } from '../payments.js';
 import { initPi, isPiBrowser } from '../pi.js';
+import { config } from '../config.js';
 
 // A Pi amount keeps Latin digits whatever the interface language is: the wallet shows
 // the same number, and a student comparing the two must see the same thing.
@@ -90,7 +91,9 @@ export function mountSupport(root, ctx) {
             );
         }
 
-        block.append(el('p', { class: 'ml-hint', text: t('pay.testnet') }));
+        if (config.pi.sandbox) {
+            block.append(el('p', { class: 'ml-hint', text: t('pay.testnet') }));
+        }
 
         block.append(
             el(
