@@ -21,6 +21,10 @@ export function mountLegal(kind) {
         wrap.append(el('p', { class: 'ml-p', text: t(`legal.${kind}.intro`) }));
 
         for (const section of sections) {
+            // The contact section only appears when there is a public address to show.
+            // While js/config.js has no address, the section and its heading are left
+            // out entirely rather than printed with a blank or a placeholder address.
+            if (section === 'contact' && !config.contact.email) continue;
             wrap.append(el('h3', { class: 'ml-step-title', text: t(`legal.${kind}.${section}Title`) }));
             // The contact address is a link inside the sentence, not part of the
             // translated text: one address for every language, and a tap opens the

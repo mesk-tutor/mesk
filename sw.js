@@ -3,7 +3,7 @@
 // Network first, cache as a fallback: a new version on the server is picked up the
 // next time the app opens, and the cached copy only serves when the network fails.
 // Bump CACHE when the shell changes shape, so old copies are thrown away.
-const CACHE = 'mesk-shell-v9';
+const CACHE = 'mesk-shell-v10';
 
 const SHELL = [
     './',

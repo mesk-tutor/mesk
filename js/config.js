@@ -46,7 +46,9 @@ export const config = {
         // The address the privacy and terms pages give a student or a parent. It is not
         // translated and not repeated in the language packs: the legal screen renders it
         // as a mailto link, so there is one address to change, here.
-        email: 'almohamdy88@gmail.com',
+        // The public contact address: the KarmaTec channel address, never a personal one.
+        // While this is empty the legal pages leave the contact section out entirely.
+        email: 'Karmatec5@gmail.com',
     },
 
     pi: {
