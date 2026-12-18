@@ -67,7 +67,7 @@ after(() => {
 });
 
 // A Vercel-style request/response pair, recording what the handler wrote.
-function callVercel(body, method = 'POST') {
+function callVercel(body, method = 'POST', pathname = '/api/tutor') {
     const record = { status: 0, headers: {}, body: '' };
     const response = {
         writeHead(status, headers) {
@@ -81,6 +81,7 @@ function callVercel(body, method = 'POST') {
     };
     const request = {
         method,
+        url: pathname,
         headers: { 'x-device-id': 'deploy-test', 'content-type': 'application/json' },
         socket: { remoteAddress: '127.0.0.1' },
         body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.parse(JSON.stringify(body)),
@@ -88,8 +89,8 @@ function callVercel(body, method = 'POST') {
     return vercel(request, response).then(() => record);
 }
 
-function callNetlify(body, method = 'POST') {
-    const request = new Request('https://mesk.pi/api/tutor', {
+function callNetlify(body, method = 'POST', pathname = '/api/tutor') {
+    const request = new Request(`https://mesk.pi${pathname}`, {
         method,
         headers: { 'content-type': 'application/json', 'x-device-id': 'deploy-test' },
         body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
@@ -153,6 +154,39 @@ test('the health check is the same on every entry point', async () => {
     assert.deepEqual(c.limits, a.limits);
 });
 
+test('the payment endpoint answers the same way on every entry point', async () => {
+    // No PI_API_KEY in this environment, so payments are off: the three deployments must
+    // still agree about that, and about the price they would check.
+    const settings = await Promise.all([
+        fetch(`http://127.0.0.1:${NODE_PORT}/api/pi`).then((response) => response.json()),
+        callVercel(undefined, 'GET', '/api/pi').then((record) => JSON.parse(record.body)),
+        callNetlify(undefined, 'GET', '/api/pi').then((record) => JSON.parse(record.body)),
+    ]);
+    for (const answer of settings) {
+        assert.equal(answer.enabled, false);
+        assert.ok(answer.amount > 0);
+    }
+    assert.deepEqual(settings[1], settings[0]);
+    assert.deepEqual(settings[2], settings[0]);
+
+    const body = { action: 'approve', paymentId: 'payId12345678' };
+    const answers = await Promise.all([
+        fetch(`http://127.0.0.1:${NODE_PORT}/api/pi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-device-id': 'deploy-test' },
+            body: JSON.stringify(body),
+        }).then(async (response) => ({ status: response.status, body: await response.json() })),
+        callVercel(body, 'POST', '/api/pi').then((record) => ({ status: record.status, body: JSON.parse(record.body) })),
+        callNetlify(body, 'POST', '/api/pi').then((record) => ({ status: record.status, body: JSON.parse(record.body) })),
+    ]);
+    for (const answer of answers) {
+        assert.equal(answer.status, 503);
+        assert.equal(answer.body.error.code, 'not_configured');
+    }
+    assert.deepEqual(answers[1].body, answers[0].body);
+    assert.deepEqual(answers[2].body, answers[0].body);
+});
+
 test('the adapters hold no logic of their own', () => {
     // If any of these appear in an entry point, the request handling has been copied
     // instead of shared, and the deployments will drift.
@@ -193,7 +227,7 @@ test('the Netlify guard refuses the same files the server refuses', async () => 
         const response = await guard(new Request(`https://mesk.pi${pathname}`), { next });
         assert.equal(response.status, 404, `the guard let ${pathname} through`);
     }
-    for (const pathname of ['/', '/index.html', '/js/app.js', '/vendor/pdf.min.mjs', '/validation-key.txt']) {
+    for (const pathname of ['/', '/index.html', '/js/app.js', '/vendor/pdf.min.mjs', '/validation-key.txt', '/api/tutor', '/api/pi']) {
         const response = await guard(new Request(`https://mesk.pi${pathname}`), { next });
         assert.equal(response.status, 200, `the guard blocked ${pathname}`);
         assert.match(response.headers.get('Content-Security-Policy'), /default-src 'self'/);

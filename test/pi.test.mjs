@@ -21,11 +21,12 @@ Object.defineProperty(globalThis, 'navigator', {
 const pi = await import('../js/pi.js');
 
 function fakeSdk(behaviour) {
-    const calls = { init: [], authenticate: [] };
+    const calls = { init: [], authenticate: [], callbacks: [] };
     globalThis.window.Pi = {
         init: (options) => calls.init.push(options),
         authenticate: (scopes, onIncomplete) => {
             calls.authenticate.push(scopes);
+            calls.callbacks.push(onIncomplete);
             return behaviour(scopes, onIncomplete);
         },
     };
@@ -47,7 +48,7 @@ test('outside Pi Browser the app says so and stays usable', async () => {
     assert.equal(pi.isPiBrowser(), false);
 });
 
-test('inside Pi Browser, sign-in asks for the username only and keeps it', async () => {
+test('inside Pi Browser, sign-in asks for the username and payments and keeps it', async () => {
     Object.defineProperty(globalThis, 'navigator', {
         value: { userAgent: 'Mozilla/5.0 (iPhone) AppleWebKit PiBrowser/2.0' },
         configurable: true,
@@ -63,7 +64,10 @@ test('inside Pi Browser, sign-in asks for the username only and keeps it', async
     const result = await pi.piSignIn();
     assert.equal(result.ok, true);
     assert.equal(result.user.username, 'ahmed_pi');
-    assert.deepEqual(calls.authenticate[0], ['username'], 'no payments scope is requested');
+    // 'payments' is what the optional support payment needs, and the callback Pi uses
+    // for a payment left unfinished earlier has to be wired.
+    assert.deepEqual(calls.authenticate[0], ['username', 'payments']);
+    assert.equal(typeof calls.callbacks[0], 'function', 'the unfinished-payment callback is missing');
     assert.equal(pi.piSession().state, 'active');
 
     // A later visit shows the same state without asking Pi again.

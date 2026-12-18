@@ -151,6 +151,17 @@ export function mountSettings(root, ctx) {
         }
         blocks.push(el('p', { class: 'ml-hint', text: t('pi.sandboxNote') }));
 
+        // ---- supporting the app: optional, one-off, never a subscription
+        blocks.push(el('h2', { class: 'ml-h2', text: t('pay.title') }));
+        blocks.push(el('p', { class: 'ml-hint', text: t('pay.intro') }));
+        blocks.push(
+            el(
+                'div',
+                { class: 'ml-actions' },
+                el('button', { type: 'button', class: 'ml-btn', text: t('pay.open'), onClick: () => ctx.go('/support') }),
+            ),
+        );
+
         // ---- the two pages the Pi portal asks for
         blocks.push(el('h2', { class: 'ml-h2', text: t('legal.privacyTitle') }));
         blocks.push(

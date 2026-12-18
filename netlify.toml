@@ -9,9 +9,16 @@
 [functions]
     node_bundler = "esbuild"
 
-# The API path goes to the function, never to a file on disk.
+# Both API paths go to the same function, never to a file on disk. One function serves
+# /api/tutor (the tutor) and /api/pi (Pi payments); the shared handler decides which.
 [[redirects]]
     from = "/api/tutor"
+    to = "/.netlify/functions/tutor"
+    status = 200
+    force = true
+
+[[redirects]]
+    from = "/api/pi"
     to = "/.netlify/functions/tutor"
     status = 200
     force = true

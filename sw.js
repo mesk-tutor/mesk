@@ -3,7 +3,7 @@
 // Network first, cache as a fallback: a new version on the server is picked up the
 // next time the app opens, and the cached copy only serves when the network fails.
 // Bump CACHE when the shell changes shape, so old copies are thrown away.
-const CACHE = 'mesk-shell-v9';
+const CACHE = 'mesk-shell-v10';
 
 const SHELL = [
     './',
@@ -15,6 +15,7 @@ const SHELL = [
     './js/dom.js',
     './js/i18n.js',
     './js/image.js',
+    './js/payments.js',
     './js/pdf.js',
     './js/pi.js',
     './js/progress.js',
@@ -30,6 +31,7 @@ const SHELL = [
     './js/screens/progress.js',
     './js/screens/review.js',
     './js/screens/settings.js',
+    './js/screens/support.js',
     './i18n/ar-EG.js',
     './i18n/ar.js',
     './i18n/en.js',

@@ -4,6 +4,32 @@ All notable changes to mesk (مسك). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-18
+
+### Added
+- **Pi payments (User-to-App)**, one voluntary support payment, in the standard two
+  phases. The app shows the amount the server will check, calls `Pi.createPayment` with
+  the app's metadata marker, and counts a payment only after the server has completed it
+  with Pi. Cancel, failure and a missing Pi Browser each have their own plain message in
+  all five languages, and nothing ever reports a payment that did not happen.
+- `server/payments.mjs`: the `/approve` and `/complete` calls to Pi with the Server API
+  Key, and the checks around them. Before approving and again before completing, the
+  payment is read back from Pi and its amount, its metadata and its state are verified;
+  a completion also needs Pi's own verified transaction and the same txid the browser
+  sent. Payments stay off, answering `not_configured`, until `PI_API_KEY` is set.
+- `js/payments.js` and the `#/support` screen: the amount, what the payment is (and is
+  not), the button, and the outcome. Reached from settings.
+- `POST`/`GET /api/pi`, served by the same shared handler as `/api/tutor` on the Node
+  server, Vercel and Netlify. The three adapters now route every API path through one
+  `createApi()` in `server/tutor.mjs`, so no entry point holds a rule of its own.
+- `test/payments.test.mjs` (the server, against a stub Pi API) and `test/pay.test.mjs`
+  (the app, against a fake SDK and a fake server).
+
+### Changed
+- Pi sign-in now asks for the `payments` scope and wires Pi's unfinished-payment
+  callback, which completes a payment left over from an earlier visit.
+- `settings.piNote` no longer says payments are a later stage.
+
 ## [0.7.1] - 2026-12-18
 
 ### Added

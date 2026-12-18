@@ -243,7 +243,7 @@ export default {
     "resetDone": "Back to the first step.",
     "modeLabel": "How the app reaches the tutor",
     "modeDemo": "Always demo mode",
-    "piNote": "Pi Network sign-in and payments come in a later stage, and the place for them is ready.",
+    "piNote": "Pi sign-in and the support payment are optional. The app works without both.",
     "modeAuto": "Automatic: the server when it is there, demo otherwise",
     "serverNote": "The app sends the request to {path} on this same domain, and the key lives on the server in an environment variable, not in the files.",
     "serverOn": "The server is reachable and set up.",
@@ -525,6 +525,23 @@ export default {
       "contactTitle": "Contact",
       "contactBody": "For any question, write to us at:"
     }
+  },
+  "pay": {
+    "title": "Support the app",
+    "intro": "This is a one-off payment you choose to make, to help keep the tutor running.",
+    "notSubscription": "It is not a subscription, and it does not buy any content: every explanation, exercise and review is already free in the app.",
+    "amountLabel": "Amount:",
+    "button": "Pay with Pi",
+    "open": "Open the support screen",
+    "working": "Waiting for Pi… keep this screen open until it finishes.",
+    "success": "Thank you. Pi confirmed the payment and the app has recorded it.",
+    "cancelled": "No payment was made: you closed the Pi payment screen.",
+    "failed": "The payment did not complete, and the app has recorded no payment.",
+    "unavailable": "Payments only work inside Pi Browser. Everything else in the app works here.",
+    "notConfigured": "Payments are not set up on this server yet, so the button is off.",
+    "testnet": "This app is on Pi Testnet, so this is a test payment with test Pi.",
+    "backToApp": "Back to settings",
+    "memo": "Support for the mesk tutor"
   },
   "pi": {
     "title": "Pi account",

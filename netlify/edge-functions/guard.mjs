@@ -3,14 +3,15 @@
 //
 // Vercel expresses this list as routes in vercel.json; here it is code, and it imports
 // the one rule from server/tutor.mjs so the two cannot disagree about what is public.
-import { isPublic, securityHeaders } from '../../server/tutor.mjs';
+import { API_PATHS, isPublic, securityHeaders } from '../../server/tutor.mjs';
 
 export default async function guard(request, context) {
     const url = new URL(request.url);
     const pathname = decodeURIComponent(url.pathname);
 
-    // The function has its own path; everything else must be one of the app's own files.
-    if (pathname !== '/api/tutor') {
+    // The function serves the app's API paths; everything else must be one of the app's
+    // own files.
+    if (!API_PATHS.includes(pathname)) {
         const looked = pathname === '/' || pathname.endsWith('/') ? `${pathname}index.html` : pathname;
         if (!isPublic(looked)) {
             return new Response('Not found', {

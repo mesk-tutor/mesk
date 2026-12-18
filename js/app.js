@@ -12,6 +12,7 @@ import { mountReview } from './screens/review.js';
 import { mountProgress } from './screens/progress.js';
 import { mountParent } from './screens/parent.js';
 import { mountLegal } from './screens/legal.js';
+import { mountSupport } from './screens/support.js';
 
 // Every screen the app has, in navigation order. A screen with no mount is a
 // placeholder from a later stage; it still shows in the navigation.
@@ -23,6 +24,8 @@ const SCREENS = [
     { path: '/progress', key: 'nav.progress', mount: mountProgress },
     { path: '/plan', key: 'nav.plan', soon: true },
     { path: '/parent', key: 'nav.parent', mount: mountParent },
+    // The support payment: reached from settings, not a tab of its own.
+    { path: '/support', key: 'pay.title', mount: mountSupport, hidden: true },
     // The Pi portal asks for these two URLs, so they are real routes.
     { path: '/privacy', key: 'legal.privacyTitle', mount: mountLegal('privacy'), hidden: true },
     { path: '/terms', key: 'legal.termsTitle', mount: mountLegal('terms'), hidden: true },

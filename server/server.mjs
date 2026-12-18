@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 // The app's name comes from the language pack, the same one the browser reads, so the
 // startup line says what the interface says and the name is written in one place.
 import arEG from '../i18n/ar-EG.js';
-import { createTutor, isPublic, securityHeaders } from './tutor.mjs';
+import { createApi, isPublic, securityHeaders } from './tutor.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '..');
@@ -41,7 +41,7 @@ loadEnvFile();
 const env = process.env;
 const PORT = Number(env.PORT || 8080);
 const HOST = env.HOST || '0.0.0.0';
-const tutor = createTutor(env);
+const api = createApi(env);
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -132,24 +132,14 @@ function serveStatic(request, response) {
 // ---- server ----------------------------------------------------------------
 const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
-    const isApi = url.pathname === '/api/tutor';
 
-    if (isApi) {
-        // The app is served from the same origin, so no CORS is needed; a preflight is
-        // answered anyway for anyone testing from another host.
-        if (request.method === 'OPTIONS') {
-            response.writeHead(204, securityHeaders({ Allow: 'GET, POST, OPTIONS' }));
-            response.end();
-            return;
-        }
-        if (request.method === 'GET') {
-            json(response, 200, tutor.health());
-            return;
-        }
+    // Every API path the app has is answered by the shared handler: this file only
+    // reads the body and writes the answer back.
+    if (api.paths.includes(url.pathname)) {
+        let bodyText = '';
         if (request.method === 'POST') {
-            let bodyText;
             try {
-                bodyText = await readBody(request, tutor.maxBodyBytes);
+                bodyText = await readBody(request, api.maxBodyBytes);
             } catch (error) {
                 if (error && error.code === 'too_large') {
                     json(response, 413, { error: { code: 'too_large', message: 'The request body is too large.', retryAfter: null } });
@@ -158,23 +148,27 @@ const server = http.createServer(async (request, response) => {
                 json(response, 400, { error: { code: 'bad_request', message: 'The request body could not be read.', retryAfter: null } });
                 return;
             }
-            try {
-                const result = await tutor.post({
-                    headers: request.headers,
-                    remoteAddress: request.socket.remoteAddress || 'unknown',
-                    bodyText,
-                });
-                json(response, result.status, result.body, result.headers);
-            } catch (error) {
-                console.error('[tutor] unexpected', error && error.message);
-                if (!response.headersSent) {
-                    json(response, 500, { error: { code: 'server_error', message: 'Unexpected server error.', retryAfter: null } });
-                }
-            }
-            return;
         }
-        response.writeHead(405, securityHeaders({ Allow: 'GET, POST, OPTIONS' }));
-        response.end();
+        try {
+            const result = await api.handle({
+                pathname: url.pathname,
+                method: request.method,
+                headers: request.headers,
+                remoteAddress: request.socket.remoteAddress || 'unknown',
+                bodyText,
+            });
+            if (result.status === 204) {
+                response.writeHead(204, securityHeaders(result.headers));
+                response.end();
+                return;
+            }
+            json(response, result.status, result.body, result.headers);
+        } catch (error) {
+            console.error('[api] unexpected', error && error.message);
+            if (!response.headersSent) {
+                json(response, 500, { error: { code: 'server_error', message: 'Unexpected server error.', retryAfter: null } });
+            }
+        }
         return;
     }
 
@@ -187,7 +181,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(PORT, HOST, () => {
-    const info = tutor.describe;
+    const info = api.tutor.describe;
     console.log(`${arEG.app.name} server on http://${HOST}:${PORT}`);
     console.log(`  provider: ${info.provider} (${info.base})`);
     console.log(`  model:    ${info.model}`);
@@ -198,5 +192,7 @@ server.listen(PORT, HOST, () => {
     console.log(`  caps:     ${info.sizes.message} chars per message, ${info.sizes.thread} per thread, ` +
         `${Math.round(info.sizes.image / 1024)} KB image, ${info.sizes.pages} pages / ` +
         `${Math.round(info.sizes.document / 1024)} KB per document`);
+    const pay = api.payments.describe;
+    console.log(`  payments: ${pay.enabled ? `${pay.amount} Pi (${pay.network})` : 'off until PI_API_KEY is set'}`);
     if (!info.configured) console.warn('  The app will run in demo mode until AI_API_KEY is set.');
 });

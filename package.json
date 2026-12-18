@@ -1,6 +1,6 @@
 {
     "name": "mesk",
-    "version": "0.7.1",
+    "version": "0.8.0",
     "private": true,
     "description": "mesk: an AI private tutor for students, Arabic first, built to run in Pi Browser.",
     "type": "module",

@@ -7,6 +7,14 @@
 //
 // It takes plain values and returns plain values: no http request object, no response
 // object, nothing that belongs to one platform.
+//
+// createApi() is what the adapters call: it routes the app's API paths - the tutor and
+// Pi payments - and every answer is decided here, so no platform entry point holds a
+// rule of its own.
+import { createPayments } from './payments.mjs';
+
+// The paths the app's server answers. Nothing else is an API.
+export const API_PATHS = ['/api/tutor', '/api/pi'];
 
 // ---- security headers ------------------------------------------------------
 // Applied by both adapters to every response they write, static files included.
@@ -404,4 +412,48 @@ export function createTutor(env) {
             sizes: { message: MAX_MESSAGE_CHARS, thread: MAX_TOTAL_CHARS, image: MAX_IMAGE_BYTES, pages: MAX_PAGES, document: MAX_IMAGES_BYTES },
         },
     };
+}
+
+// ---- the app's API ---------------------------------------------------------
+// One entry point for every path in API_PATHS, so the Node server, the Vercel function
+// and the Netlify function answer with the same code. An adapter only has to find the
+// path, read the body and write the answer back.
+export function createApi(env) {
+    const tutor = createTutor(env);
+    const payments = createPayments(env);
+    const maxBodyBytes = tutor.maxBodyBytes;
+
+    async function handle(request) {
+        const pathname = String((request && request.pathname) || '');
+        const method = String((request && request.method) || 'GET').toUpperCase();
+        if (!API_PATHS.includes(pathname)) return null;
+
+        if (method === 'OPTIONS') {
+            return { status: 204, body: null, headers: { Allow: 'GET, POST, OPTIONS' } };
+        }
+        if (method !== 'GET' && method !== 'POST') {
+            return { status: 405, body: { error: { code: 'method', message: 'Use GET or POST.' } }, headers: { Allow: 'GET, POST, OPTIONS' } };
+        }
+
+        const bodyText = typeof request.bodyText === 'string' ? request.bodyText : '';
+        // The raw body is measured before anything reads it as JSON, so an oversized
+        // request is refused instead of being parsed.
+        if (Buffer.byteLength(bodyText) > maxBodyBytes) {
+            return {
+                status: 413,
+                body: { error: { code: 'too_large', message: 'The request body is too large.', retryAfter: null } },
+                headers: {},
+            };
+        }
+
+        if (pathname === '/api/pi') {
+            if (method === 'GET') return { status: 200, body: payments.health(), headers: {} };
+            return payments.post({ headers: request.headers || {}, remoteAddress: request.remoteAddress, bodyText });
+        }
+
+        if (method === 'GET') return { status: 200, body: tutor.health(), headers: {} };
+        return tutor.post({ headers: request.headers || {}, remoteAddress: request.remoteAddress, bodyText });
+    }
+
+    return { handle, tutor, payments, maxBodyBytes, paths: API_PATHS };
 }

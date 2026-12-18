@@ -160,6 +160,10 @@ body {
 .ml-p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.8; color: var(--ink-2); }
 .ml-hint { margin: 6px 0; font-size: 12.8px; line-height: 1.7; color: var(--ink-2); }
 .ml-closing { margin: 14px 0 0; padding: 12px 14px; background: var(--sand); border-radius: var(--radius-sm); font-size: 14.5px; line-height: 1.8; color: var(--ink); }
+.ml-amount { margin: 14px 0; font-size: 15.5px; line-height: 1.6; color: var(--ink); }
+/* An amount is Latin digits and the Pi sign, so it keeps its own direction on an
+   Arabic page and always reads the same way. */
+.ml-amount-value { direction: ltr; unicode-bidi: isolate; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ml-mailto {
     display: inline-block;
     /* An address is Latin text even on the Arabic page, so it keeps its own direction. */

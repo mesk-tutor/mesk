@@ -425,6 +425,23 @@ export default {
       "contactBody": "Pour toute question, écris-nous à :"
     }
   },
+  "pay": {
+    "title": "Soutenir l'application",
+    "intro": "C'est un paiement unique, que tu choisis de faire, pour aider le tuteur à continuer.",
+    "notSubscription": "Ce n'est pas un abonnement et cela n'achète aucun contenu : toutes les explications, les exercices et les révisions sont déjà gratuits dans l'application.",
+    "amountLabel": "Montant :",
+    "button": "Payer avec Pi",
+    "open": "Ouvrir l'écran de soutien",
+    "working": "En attente de Pi… garde cet écran ouvert jusqu'à la fin.",
+    "success": "Merci. Pi a confirmé le paiement et l'application l'a enregistré.",
+    "cancelled": "Aucun paiement n'a été fait : tu as fermé l'écran de paiement Pi.",
+    "failed": "Le paiement n'a pas abouti, et l'application n'a enregistré aucun paiement.",
+    "unavailable": "Le paiement ne fonctionne que dans Pi Browser. Le reste de l'application marche ici.",
+    "notConfigured": "Le paiement n'est pas encore configuré sur ce serveur, donc le bouton est désactivé.",
+    "testnet": "Cette application est sur Pi Testnet : ce paiement est un test, avec du Pi de test.",
+    "backToApp": "Retour aux réglages",
+    "memo": "Soutien au tuteur mesk"
+  },
   "pi": {
     "title": "Compte Pi",
     "intro": "Connecte-toi avec ton compte Pi pour que l'application sache qui tu es.",

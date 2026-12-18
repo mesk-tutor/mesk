@@ -4,7 +4,7 @@
 // run on a .pi domain, on localhost or on any static host without edits. The AI
 // provider's address and key live on the server, never in this folder.
 export const config = {
-    version: '0.7.1',
+    version: '0.8.0',
 
     ai: {
         // 'auto' - use the server when it is there, fall back to demo when it is not.
@@ -40,6 +40,23 @@ export const config = {
         // Two in a row either way moves the difficulty, as the spec asks.
         streak: 2,
         logLimit: 30,
+    },
+
+    payments: {
+        // A one-off support payment, User-to-App. The server approves and completes it,
+        // and payments stay off until PI_API_KEY is set there: the screen then says so
+        // and the button does nothing.
+        enabled: true,
+        // The price, in Pi. Deliberately tiny: this is a thank-you that keeps the tutor
+        // running, not a product. The server reads this same file for its default and
+        // PI_PAYMENT_AMOUNT overrides both, so the amount on screen is the amount the
+        // server checks before it approves anything.
+        amount: 0.1,
+        endpoint: './api/pi',
+        // Stamped on every payment and required back from Pi before approving and again
+        // before completing one, so a payment made to another app can never be
+        // completed here.
+        metadata: { app: 'mesk', kind: 'support' },
     },
 
     contact: {

@@ -54,6 +54,10 @@ open http://localhost:8080
 | `DAILY_REQUEST_CAP` | لا | `15` | سقف الطلبات لليوم للسيرفر كله. أقل من 20 بتاعة المستوى المجاني. |
 | `PROVIDER_COOLDOWN_SECONDS` | لا | `60` | بعد ما المزوّد يرد 429، السيرفر يبطّل يكلّمه المدة دي. |
 | `UPSTREAM_TIMEOUT_SECONDS` | لا | `45` | أقصى انتظار للمزوّد |
+| `PI_API_KEY` | للدفع | - | مفتاح السيرفر بتاع Pi (Server API Key) من البوابة. من غيره الدفع مقفول خالص. مكانه هنا بس، ومش بيوصل للمتصفح أبدًا. |
+| `PI_PAYMENT_AMOUNT` | لا | `0.1` (من `js/config.js`) | سعر دفعة الدعم بالـPi. لو حطيته هو اللي بيكسب، والتطبيق بيعرض رقم السيرفر. |
+| `PI_NETWORK` | لا | `testnet` | `testnet` أو `mainnet`، بيتعرض في وصف حالة الدفع. |
+| `PI_RATE_LIMIT` | لا | `10` | أقصى محاولات دفع من نفس العنوان في الدقيقة. |
 
 المتغيرات دي بتتقرأ من البيئة، أو من `server/.env` لو الملف موجود (المتغير الحقيقي بيكسب دايمًا).
 
@@ -118,10 +122,12 @@ npm test
 # أو: node --test
 ```
 
-اختبارين، من غير أي مكتبة خارجية (23 اختبار):
+من غير أي مكتبة خارجية (84 اختبار):
 
 - `test/packs.test.mjs`: كل اللغات الخمسة بنفس المفاتيح ونفس الـplaceholders، والاتجاهات، وإن صفحات الخصوصية والشروط فيها كل اللي لازم تقوله.
-- `test/pi.test.mjs`: الدخول بحساب Pi بمزوّد وهمي — نجاح، رفض، فشل، وغياب الـSDK.
+- `test/pi.test.mjs`: الدخول بحساب Pi بمزوّد وهمي — نجاح، رفض، فشل، وغياب الـSDK، وإن الـscope بتاع الدفع مطلوب وإن كولباك الدفعة الناقصة متوصّل.
+- `test/payments.test.mjs`: دفع Pi على السيرفر بواجهة Pi وهمية — الدفع مقفول من غير المفتاح، الموافقة بتعدي بمفتاح السيرفر بس، رفض مبلغ غلط أو metadata مش بتاعت التطبيق أو دفعة ملغية، رفض الإكمال قبل ما Pi يتحقق من المعاملة أو لو الـtxid مش بتاعها، رفض الطلبات الغلط قبل أي نداء لـPi، حد المحاولات، وإن المفتاح مايوصلش لأي رد.
+- `test/pay.test.mjs`: نفس المسار من ناحية التطبيق — السعر من السيرفر، `createPayment` بالـmetadata الصح، النجاح بعد `/complete` بس، رفض الموافقة = فشل من غير إكمال، الإلغاء والخطأ، وإن الدفع بيقف بره Pi Browser أو لو السيرفر مش متظبط.
 - `test/deploy.test.mjs`: إن Vercel وNetlify وسيرفر Node بيردوا نفس الرد على نفس الطلب، وإن المداخل مافهاش منطق مكرر، وإن مسارات Vercel والـedge guard بيسمحوا بنفس الملفات اللي السيرفر بيسمحها وبيرفضوا نفس الملفات الخاصة.
 - `test/api.test.mjs`: عقد `/api/tutor` (فحص الحالة، رد سليم، حد الرسالة، حد الطلبات لكل جهاز ولكل عنوان، إن الأضيق هو اللي يحكم، `TRUST_PROXY` في الحالتين، السقف اليومي وموعد رجوعه، التوقف بعد 429 من المزوّد، وإن القيم الافتراضية تحت حدود المستوى المجاني)، إن التطبيق نفسه بيتقدّم، وإن الملفات غير العامة زي `server/.env` مش متاحة، وإن هيدرز الحماية موجودة.
 - `test/client.test.mjs`: قراءة رد المراجعة ورفض غير الصالح منه، النموذج التجريبي في كل لغة، برومبت المراجعة، حسابات تقدمي (التصنيفات، السلسلة، النقاط، المادة اللي تبدأ منها)، شكل شرح الوضع التجريبي، رفض المواضيع البعيدة و«مش متأكد»، أسئلة التمارين التجريبية في كل لغة، تفكيك رد الموديل لأسئلة، سياسة الرجوع للوضع التجريبي، إن البرومبت بيحدد لغة الشرح وكودها، وإن مفيش مفتاح ولا عنوان مزوّد ولا متغير بيئة بيوصل للعميل.
@@ -139,19 +145,21 @@ js/i18n.js            سجل اللغات، الترجمة، الأرقام
 js/state.js           بيانات الطالب على الجهاز + نتايج التمارين
 js/tutor.js           الاتصال بالسيرفر، الوضع التجريبي، الأسئلة وتفكيكها
 js/image.js           تصغير صورة السؤال قبل الإرسال
-js/pi.js              مكان Pi الوحيد: الدخول بحساب Pi
+js/pi.js              الدخول بحساب Pi وتحميل الـSDK (المكان الوحيد اللي بيلامس Pi)
+js/payments.js        دفعة الدعم: createPayment، والموافقة والإكمال عن طريق السيرفر
 js/pdf.js             تحويل PDF لصور صفحات في المتصفح
 js/review.js          برومبت المراجعة، تفكيك ردها، والنموذج التجريبي
 js/progress.js        حسابات تقدمي (نسب، سلسلة، نقاط)
 js/dom.js             مساعد بناء العناصر
-js/screens/           البداية، اسأل المدرّس، التمارين، المراجعة، تقدمي، تقرير ولي الأمر، الخصوصية والشروط، الإعدادات
+js/screens/           البداية، اسأل المدرّس، التمارين، المراجعة، تقدمي، تقرير ولي الأمر، الخصوصية والشروط، الدعم بـPi، الإعدادات
 i18n/                 ملف ترجمة لكل لغة، بنفس المفاتيح
 fonts/                IBM Plex Sans Arabic (SIL Open Font License)
 vendor/               pdf.js 4.10.38 (Apache-2.0) — بيتحمّل عند اختيار PDF بس
 icons/                أيقونات التطبيق
-server/tutor.mjs      منطق الطلب الوحيد: التحقق، الحدود، نداء المزوّد (مشترك بين كل المداخل)
-server/server.mjs     سيرفر Node: الملفات الثابتة + /api/tutor
-api/tutor.mjs         مدخل Vercel (بيعيد استخدام server/tutor.mjs)
+server/tutor.mjs      منطق الطلب الوحيد + توجيه مسارات الـAPI: التحقق، الحدود، نداء المزوّد (مشترك بين كل المداخل)
+server/payments.mjs   دفع Pi على السيرفر: القراءة من Pi، التحقق من المبلغ والـmetadata، والموافقة والإكمال
+server/server.mjs     سيرفر Node: الملفات الثابتة + /api/tutor و/api/pi
+api/tutor.mjs         مدخل Vercel للمسارين (بيعيد استخدام server/tutor.mjs)
 netlify/functions/    مدخل Netlify (نفس المنطق)
 netlify/edge-functions/  قائمة الملفات المسموحة + هيدرز الحماية على Netlify
 vercel.json           مسارات Vercel + الهيدرز + إعدادات الدالة
@@ -222,10 +230,11 @@ test/                 الاختبارات
    AI_MODEL=gemini-4-hydrogen
    GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
    TRUST_PROXY=1
+   PI_API_KEY=<مفتاح السيرفر بتاع Pi، لو الدفع شغال>
    ```
    `TRUST_PROXY=1` مهم هنا: المنصة هي البروكسي، ومن غيره كل الطلبة هيعدّوا على عنوان واحد.
-4. الدالة على المسار `api/tutor.mjs`، و`vercel.json` بيحوّلها لـ`/api/tutor`.
-5. بعد النشر: افتح `https://<project>.vercel.app/api/tutor` ولازم ترجع `{"ok":true,"configured":true,...}`.
+4. الدالة على المسار `api/tutor.mjs`، و`vercel.json` بيحوّل `/api/tutor` و`/api/pi` عليها.
+5. بعد النشر: افتح `https://<project>.vercel.app/api/tutor` ولازم ترجع `{"ok":true,"configured":true,...}`، و`https://<project>.vercel.app/api/pi` ولازم ترجع `{"enabled":true,"amount":0.1,...}` لو المفتاح متظبط، أو `{"enabled":false,...}` لو لسه.
 6. الدومين: Add Domain → `mesk.pi`، وملف `validation-key.txt` في جذر المشروع بيتقدّم زي ما هو (قاعدة المسارات بتسمح بأي `.txt` في الجذر).
 
 **حدود لازم تعرفها على Vercel:**
@@ -236,7 +245,7 @@ test/                 الاختبارات
 ### إعدادات Netlify
 
 1. Netlify → Add new site → Import from GitHub → نفس الريبو.
-2. `netlify.toml` فيه كل حاجة: `publish = "."`، والدوال في `netlify/functions`، وتحويل `/api/tutor` للدالة، وهيدرز الحماية.
+2. `netlify.toml` فيه كل حاجة: `publish = "."`، والدوال في `netlify/functions`، وتحويل `/api/tutor` و`/api/pi` للدالة نفسها، وهيدرز الحماية.
 3. نفس متغيرات البيئة من Site settings → Environment variables.
 4. ملف `netlify/edge-functions/guard.mjs` بيطبّق نفس قائمة الملفات المسموحة اللي السيرفر بيطبّقها، فـ`server/.env` والمصادر مش متاحة من الويب، وأي مسار تاني بيرجع 404.
 
@@ -279,6 +288,24 @@ test/                 الاختبارات
 - **لو الطالب رفض، أو الـSDK مش موجود، أو Pi مش متاح، التطبيق شغال عادي** ومفيش أي شاشة مقفولة. الاسم بس هو اللي بيتحفظ على الجهاز، والتوكن مش بيتحفظ ومش بيتبعت لأي سيرفر.
 - الـCSP بيسمح بـ`sdk.minepi.com` (سكربت) و`api.minepi.com` (اتصال) على التلات منصات، وده الاستثناء الوحيد لموقع خارجي.
 
+### الدفع بـPi (دعم اختياري)
+
+شاشة `#/support` بتخلي الطالب يدعم التطبيق بدفعة **مرة واحدة** بالـPi، بالطريقة القياسية (User-to-App) وعلى مرحلتين زي ما Pi بتطلب:
+
+1. **التطبيق** (`js/payments.js`) بيسأل السيرفر الأول (`GET /api/pi`) عن السعر اللي هيتحقق منه، بيعرضه، وبعدين بينادي `Pi.createPayment({ amount, memo, metadata })` بالسعر ده.
+2. **السيرفر** (`server/payments.mjs`) بيقرا الدفعة من Pi (`GET /v2/payments/{id}`) ويتأكد من **المبلغ** و**الـmetadata** و**حالة الدفعة**، وبعد كده بس بيوافق (`/approve`).
+3. لما الطالب يوقّع المعاملة، السيرفر بيرجع يقرا الدفعة ويتأكد إن المعاملة موجودة ومتحققة وإن الـtxid هو نفسه اللي جاي من المتصفح، وبعدها بس بيكمّل (`/complete`).
+
+- **مفيش دفع بيتحسب من غير `/complete` ناجح.** الإلغاء، الفشل، والرفض كل واحد ليه رسالة واضحة، ومفيش حالة بيدّعي فيها التطبيق إن فيه دفع حصل.
+- **الدفع مقفول خالص لو `PI_API_KEY` مش متظبط:** الشاشة بتقول كده والزرار مقفول، وباقي التطبيق شغال عادي.
+- **بره Pi Browser** الدفع مش متاح والشاشة بتقول كده؛ كل حاجة تانية في التطبيق شغالة في المتصفح العادي.
+- **مفيش محفظة ولا أرصدة:** التطبيق مابيقراش محفظة الطالب ومابيخزّنش أي حاجة عن الدفع على الجهاز. الـmetadata فيها `{ app: 'mesk', kind: 'support' }` بس، والسيرفر بيرفض أي دفعة من غير العلامة دي.
+- **السعر** في `js/config.js` (`payments.amount`، الافتراضي `0.1` Pi). السيرفر بياخد نفس الافتراضي من نفس الملف، و`PI_PAYMENT_AMOUNT` بيغيّره. اللي بيظهر على الشاشة هو رقم السيرفر، عشان الرقم اللي الطالب شايفه هو نفسه اللي بيتحقق منه.
+- **المفتاح** (`PI_API_KEY`) بيتحط في متغيرات البيئة على السيرفر بس، ومابيدخلش التطبيق ولا أي ملف بيوصل للمتصفح.
+- **على Testnet** الدفعة تجريبية والشاشة بتقول كده. لو البوابة بتطلب رابط الدفع، حط `https://mesk.pi/#/support` (أو نفس المسار على الدومين اللي شغال).
+
+**اللي مش متحقق هنا:** مفيش دفعة حقيقية اتعملت جوه Pi Browser على Testnet من جوه المشروع ده؛ محتاج تفتحه إنت في Pi Browser بحسابك وتجرّب مرة واحدة.
+
 ## الأمان
 
 المراجعة دي اتعملت على الكود كله، والاختبارات بتغطي أهمها:
@@ -298,13 +325,11 @@ test/                 الاختبارات
 
 مفيش أي نص بيشوفه الطالب مكتوب جوه الكود، وكل الملفات بنفس المفاتيح.
 
-## Pi في المرحلة الجاية
+## اللي ناقص قبل Mainnet
 
-`js/pi.js` هو الملف الوحيد اللي بيتكلم مع Pi، وفيه السطح الجاهز: `initPi` و`piSignIn` و`piPay` و`isPiBrowser` و`piSession`. التفعيل:
-
-1. في `js/config.js` خلي `pi.enabled: true`.
-2. في `index.html` ضيف سكربت Pi SDK في المكان المعلَّم.
-3. املا الدوال في `js/pi.js`. مفيش أي ملف تاني محتاج يتغيّر.
+- **الدفع على Mainnet:** التطبيق دلوقتي على Testnet (`js/config.js` → `pi.sandbox: true`). لما تطبيق Mainnet يتوافق، خليها `false` وحط مفتاح السيرفر بتاع Mainnet في `PI_API_KEY`. مفيش كود بيتغيّر.
+- **تجربة دفع حقيقية:** الدفع متغطي باختبارات بواجهة Pi وهمية، بس محتاج تجربة واحدة إنت في Pi Browser على Testnet بحسابك.
+- **مراجعة نص الخصوصية والشروط:** النص مكتوب لطالب في مصر، ومش استشارة قانونية.
 
 ## الترخيص والتغييرات
 
@@ -315,4 +340,4 @@ test/                 الاختبارات
 
 ## English summary
 
-mesk is an Arabic-first AI tutor for students: a static web app plus one small Node server that holds the provider key and answers `POST /api/tutor`. The app answers questions, sets adaptive exercises, turns a PDF or photographed pages into a summary, flashcards and a short quiz, and shows progress from the exercise log kept on the device. Run it with `npm start` after copying `server/.env.example` to `server/.env` and setting `AI_API_KEY` and `AI_MODEL`. Without a key the app runs a clearly labelled demo mode. `npm test` runs the server contract and client-logic suites with no external dependencies. No key, provider address or environment variable is reachable from the browser, the server serves an allowlist of public paths only, and every response carries a Content-Security-Policy. See `LICENSE` and `CHANGELOG.md`.
+mesk is an Arabic-first AI tutor for students: a static web app plus one small Node server that holds the provider key and answers `POST /api/tutor`. The app answers questions, sets adaptive exercises, turns a PDF or photographed pages into a summary, flashcards and a short quiz, and shows progress from the exercise log kept on the device. Run it with `npm start` after copying `server/.env.example` to `server/.env` and setting `AI_API_KEY` and `AI_MODEL`. Without a key the app runs a clearly labelled demo mode. The app also signs in with Pi and offers one optional one-off support payment in Pi, approved and completed by the server with the app's Pi Server API Key (`PI_API_KEY`, server-side only); payments stay off, and the screen says so, until that key is set. `npm test` runs the server contract, payment and client-logic suites with no external dependencies. No key, provider address or environment variable is reachable from the browser, the server serves an allowlist of public paths only, and every response carries a Content-Security-Policy. See `LICENSE` and `CHANGELOG.md`.

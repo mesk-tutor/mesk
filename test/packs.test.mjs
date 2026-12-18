@@ -79,6 +79,36 @@ test('the contact line is one address, held in config, in every language', () =>
     }
 });
 
+test('every language can explain the support payment', () => {
+    // The payment screen has to say, in the student's own language, that this is one
+    // payment and not a subscription, and it has to cover every outcome.
+    const required = [
+        'pay.title',
+        'pay.intro',
+        'pay.notSubscription',
+        'pay.amountLabel',
+        'pay.button',
+        'pay.open',
+        'pay.working',
+        'pay.success',
+        'pay.cancelled',
+        'pay.failed',
+        'pay.unavailable',
+        'pay.notConfigured',
+        'pay.testnet',
+        'pay.backToApp',
+        'pay.memo',
+    ];
+    for (const [code, pack] of Object.entries(PACKS)) {
+        const flat = flatten(pack);
+        for (const key of required) {
+            assert.ok(typeof flat[key] === 'string' && flat[key].length > 0, `${code}.${key} is missing`);
+        }
+        // The memo is what the student sees in the Pi wallet, so it is in their language too.
+        assert.ok(flat['pay.memo'].length > 3, `${code}.pay.memo is too short to be useful`);
+    }
+});
+
 test('the legal pages say the things they have to say', () => {
     // These are the promises the app makes to a student in Egypt; every language has to
     // carry all of them.

@@ -1,10 +1,13 @@
-// The one place Pi Network is touched.
+// The one place Pi Network is touched for sign-in.
 //
-// Sign-in only: no payments, no wallet access, no server-side token check. The SDK is
-// loaded from Pi's own host, and only inside Pi Browser, so a normal browser never
-// fetches it. Everything here fails soft: if the SDK is missing, the user declines, or
-// Pi is not there, the app keeps working and the settings screen says what happened.
+// Sign-in and the SDK itself: the payment flow lives in js/payments.js, and this file
+// only asks for the scopes it needs and hands Pi's "unfinished payment" callback over
+// to it. There is no wallet access and no token kept. The SDK is loaded from Pi's own
+// host, and only inside Pi Browser, so a normal browser never fetches it. Everything
+// here fails soft: if the SDK is missing, the user declines, or Pi is not there, the
+// app keeps working and the settings screen says what happened.
 import { config } from './config.js';
+import { completeUnfinished } from './payments.js';
 
 // state: idle | working | active | unavailable | failed | declined
 let session = { state: 'idle', user: null, reason: '' };
@@ -95,8 +98,12 @@ export async function piSignIn() {
 
     set('working', null, '');
     try {
-        // 'username' only: no payments scope, so no payment callback is involved.
-        const auth = await sdk().authenticate(['username'], () => {});
+        // 'payments' is what the support payment needs; the callback is Pi telling us
+        // about a payment from an earlier visit that was never completed. Completing it
+        // is the developer's job, and it is also what lets a new payment start at all.
+        const auth = await sdk().authenticate(['username', 'payments'], (payment) => {
+            completeUnfinished(payment);
+        });
         const username = auth && auth.user && typeof auth.user.username === 'string' ? auth.user.username : '';
         if (!username) throw new Error('no username');
         const user = { username };
