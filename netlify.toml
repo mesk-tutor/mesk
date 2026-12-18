@@ -1,0 +1,30 @@
+# Netlify deployment.
+#
+# The app is a static site at the repository root; /api/tutor is one function that
+# reuses server/tutor.mjs, the same module the plain Node server uses.
+[build]
+    publish = "."
+    functions = "netlify/functions"
+
+[functions]
+    node_bundler = "esbuild"
+
+# The API path goes to the function, never to a file on disk.
+[[redirects]]
+    from = "/api/tutor"
+    to = "/.netlify/functions/tutor"
+    status = 200
+    force = true
+
+# Headers for the app's own files. The edge guard in netlify/edge-functions/guard.mjs
+# adds the same headers to everything else, including 404s.
+[[headers]]
+    for = "/*"
+    [headers.values]
+        X-Content-Type-Options = "nosniff"
+        X-Frame-Options = "SAMEORIGIN"
+        Referrer-Policy = "no-referrer"
+        Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+
+# The allowlist itself lives in netlify/edge-functions/guard.mjs, which declares its own
+# path. Declaring it here as well would register it twice.

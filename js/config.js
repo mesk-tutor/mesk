@@ -4,7 +4,7 @@
 // run on a .pi domain, on localhost or on any static host without edits. The AI
 // provider's address and key live on the server, never in this folder.
 export const config = {
-    version: '0.5.0',
+    version: '0.6.0',
 
     ai: {
         // 'auto' - use the server when it is there, fall back to demo when it is not.

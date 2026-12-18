@@ -4,6 +4,27 @@ All notable changes to mesk (مسك). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-18
+
+### Added
+- One shared handler, `server/tutor.mjs`: validation, limits, the daily cap, the
+  provider calls and the security headers now live in one module, and three thin entry
+  points use it - `server/server.mjs` (plain Node), `api/tutor.mjs` (Vercel) and
+  `netlify/functions/tutor.mjs` (Netlify). No request logic is repeated in an entry
+  point, and a test fails if any appears there.
+- `vercel.json`: the function's settings, the security headers, and the same public
+  file allowlist the Node server applies, with a 404 for everything else.
+- `netlify.toml` plus `netlify/edge-functions/guard.mjs`: the same allowlist as code,
+  using the shared `isPublic` rule, and the security headers on every response.
+- `test/deploy.test.mjs`: the three entry points answer the same request the same way,
+  the entry points hold no logic of their own, and both platforms allow and refuse
+  exactly what the Node server does.
+
+### Changed
+- The README has deployment sections for both platforms, and says plainly that the rate
+  counters are best effort in serverless because instances do not share memory, with
+  Google's own quota as the real backstop.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
